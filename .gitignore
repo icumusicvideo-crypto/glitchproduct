@@ -1,0 +1,7 @@
+.env
+*.json
+!example_data/*.json
+config.yaml
+output/
+__pycache__/
+*.pyc

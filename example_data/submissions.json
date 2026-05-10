@@ -1,0 +1,20 @@
+[
+    {
+        "student_id": "STU001",
+        "student_name": "Jane Smith",
+        "answers": {
+            "Q1": "The law of demand says when price goes up, people buy less. For example, if apples get expensive, people buy oranges instead.",
+            "Q2": "Formula is percentage change in quantity over percentage change in price. So 20/10 = 2. It's elastic because it's greater than 1.",
+            "Q3": "[Description] I drew a graph with Price on the Y axis and Quantity on the X axis. The supply curve goes up, demand goes down. They cross at equilibrium. The price ceiling is a horizontal line below that point. The shortage is the gap between supply and demand at the ceiling price."
+        }
+    },
+    {
+        "student_id": "STU002",
+        "student_name": "Bob Johnson",
+        "answers": {
+            "Q1": "Demand law: price increases, quantity demanded decreases, ceteris paribus. Example: when Uber surge pricing activates during bad weather, I wait to book a ride until prices normalize because the higher price reduces my willingness to pay.",
+            "Q2": "Price elasticity of demand = (ΔQ/Q) / (ΔP/P). Given Q1=100, Q2=80, P1=$10, P2=$12. ΔQ=20, ΔP=2. %ΔQ = 20/100 = 0.20. %ΔP = 2/10 = 0.20. PED = 0.20/0.20 = 1.0. This is unit elastic.",
+            "Q3": "[Description] Graph with P vertical, Q horizontal. Downward sloping D curve labeled 'Demand', upward sloping S curve labeled 'Supply'. Intersection marked 'Equilibrium (Pe, Qe)'. Horizontal line at Pc < Pe labeled 'Price Ceiling'. Vertical arrow between S and D at Pc labeled 'Shortage'."
+        }
+    }
+]

@@ -1,0 +1,73 @@
+# ============================================
+# Grading Pipeline Configuration
+# ============================================
+# Copy this to config.yaml and customize for each assignment.
+
+# Assignment metadata
+assignment:
+  name: "Economics 12 — Midterm Exam"
+  description: "Midterm covering supply/demand, market equilibrium, and elasticity"
+
+# Input/Output paths
+input:
+  path: "submissions.json"     # JSON file with all student submissions
+
+output:
+  path: "output"               # Directory for individual reports + SUMMARY.md
+
+# Rubric: questions, max points, criteria
+rubric:
+  questions:
+    - question_id: "Q1"
+      description: "Explain the law of demand and give a real-world example"
+      max_points: 10
+      criteria:
+        - "States the law of demand correctly (inverse relationship)"
+        - "Provides a specific, realistic example"
+        - "Explains the mechanism (price → quantity demanded)"
+        - "Mentions ceteris paribus condition"
+
+    - question_id: "Q2"
+      description: "Calculate price elasticity of demand from the given data"
+      max_points: 15
+      criteria:
+        - "Uses correct formula: (%ΔQd / %ΔP)"
+        - "Shows all calculation steps"
+        - "Correctly interprets elastic vs inelastic"
+        - "Final answer is numerically correct"
+
+    - question_id: "Q3"
+      description: "Draw and label a supply-demand diagram showing the effect of a price ceiling"
+      max_points: 15
+      criteria:
+        - "Axes labeled correctly (Price, Quantity)"
+        - "Supply and demand curves properly drawn and labeled"
+        - "Equilibrium price and quantity identified"
+        - "Price ceiling shown below equilibrium"
+        - "Shortage area clearly indicated and labeled"
+
+# Model configurations
+models:
+  assessor1:
+    provider: "alibaba"
+    model: "qwen3.6-plus"
+    base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    api_key_env: "GRADER_ALIBABA_API_KEY"
+    temperature: 0.3
+    max_tokens: 4096
+
+  assessor2:
+    provider: "openrouter"
+    model: "anthropic/claude-sonnet-4"
+    base_url: "https://openrouter.ai/api/v1"
+    api_key_env: "GRADER_OPENROUTER_API_KEY"
+    temperature: 0.3
+    max_tokens: 4096
+
+  moderator:
+    provider: "alibaba"
+    model: "qwen3.6-plus"
+    base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    api_key_env: "GRADER_ALIBABA_API_KEY"
+    temperature: 0.1
+    max_tokens: 4096

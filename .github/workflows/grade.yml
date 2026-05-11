@@ -1,0 +1,41 @@
+name: Grade Submissions
+
+on:
+  workflow_dispatch:      # Manual trigger from GitHub UI
+    inputs:
+      config_branch:
+        description: "Branch with config.yaml and submissions.json"
+        required: true
+        default: "main"
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.config_branch }}
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      
+      - name: Run grading pipeline
+        env:
+          GRADER_ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+          GRADER_MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
+          GRADER_OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python grade.py --config config.yaml
+      
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: grading-reports-${{ github.run_id }}
+          path: output/
+          retention-days: 30

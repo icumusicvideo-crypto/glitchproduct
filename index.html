@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Economics 12 — Midterm Exam (Demo) — Grading Report</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --red: #f85149;
+    --orange: #d29922;
+    --mono: 'JetBrains Mono', 'Fira Code', monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Password Screen ── */
+  #lock-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem;
+  }
+
+  #lock-screen h1 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  #lock-screen p {
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+  }
+
+  #password-input {
+    width: 100%;
+    max-width: 320px;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1rem;
+    font-family: var(--mono);
+    outline: none;
+  }
+
+  #password-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.2);
+  }
+
+  #unlock-btn {
+    margin-top: 1rem;
+    padding: 0.75rem 2rem;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  #unlock-btn:hover { opacity: 0.9; }
+
+  #error-msg {
+    color: var(--red);
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    display: none;
+  }
+
+  /* ── Report Content ── */
+  #report { display: none; max-width: 900px; margin: 0 auto; padding: 2rem; }
+
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .header h1 { font-size: 1.75rem; margin-bottom: 0.25rem; }
+  .header .meta { color: var(--text-muted); font-size: 0.9rem; }
+
+  /* Score Table */
+  .score-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 2rem;
+  }
+
+  .score-table th, .score-table td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .score-table th {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .score-table tr:hover td { background: var(--surface); }
+
+  .grade-badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-weight: 700;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+
+  .grade-a { background: rgba(63, 185, 80, 0.15); color: var(--green); }
+  .grade-b { background: rgba(210, 153, 34, 0.15); color: var(--orange); }
+  .grade-c { background: rgba(248, 81, 73, 0.15); color: var(--red); }
+
+  /* Student Detail */
+  .student-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .student-card h2 {
+    font-size: 1.25rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .student-card .total {
+    font-family: var(--mono);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0.5rem 0;
+  }
+
+  .question-row {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .question-row:last-child { border-bottom: none; }
+
+  .question-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.25rem;
+  }
+
+  .question-header .q-id { font-weight: 600; }
+  .question-header .q-score { font-family: var(--mono); font-weight: 700; }
+
+  .disagree-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    padding: 0.1rem 0.4rem;
+    background: rgba(248, 81, 73, 0.2);
+    color: var(--red);
+    border-radius: 3px;
+    margin-left: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .justification {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+    line-height: 1.5;
+  }
+
+  .criteria {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+  }
+
+  .criteria span {
+    font-size: 0.75rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  .criteria .met { border-color: var(--green); color: var(--green); }
+  .criteria .missed { border-color: var(--red); color: var(--red); }
+
+  .moderator-note {
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: rgba(88, 166, 255, 0.08);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+    font-size: 0.85rem;
+    color: var(--accent);
+  }
+
+  /* Stats */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .stat-box .value {
+    font-family: var(--mono);
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .stat-box .label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 0.25rem;
+  }
+
+  .toggle-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 0.4rem 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+  }
+
+  .toggle-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .details { display: none; }
+  .details.open { display: block; }
+</style>
+</head>
+<body>
+
+<div id="lock-screen">
+  <h1>🔒 Grading Report</h1>
+  <p>Economics 12 — Midterm Exam (Demo)</p>
+  <input type="password" id="password-input" placeholder="Enter password..." autocomplete="off">
+  <button id="unlock-btn" onclick="unlock()">Unlock</button>
+  <div id="error-msg">Incorrect password. Try again.</div>
+</div>
+
+<div id="report"></div>
+
+<script>
+// Encrypted payload
+const ENCRYPTED_DATA = "Wkt0aFdNcHVCeFJsaHE1ZkJLZEIyRGxiOHk5SmJyWlVzSmJtQys3WlZjZnRjZGNxaTluOWxVazJhQXR2cjVITDZ0bE5CdGdZaDJEbUJYdGRBd284aW1oY3JQYldTSU0xMEc4MkJyUzFvbkxsLzJ2aWFDRFJxeVBIbW96YmRrTjR6eUdSSXNhZzh0c1pYT3BCT0s5T0dSaU9aSmYwRDIyc0EyRjhlbWNlaE1pWjZZRlQ4bTYvTngzZHZHUSs0Z0RLQWQyOWxZdjNtdC90cGJhb0dIY1R1SDROVlZNNHlma3k4UlVVdUxFL0c3WkdvMHd2azFrVXJQSm1QdGVpUUIxQlBQdmZjSTVRSUtoUHowSGRUT2RIL1g0RHMwTEp4ZXVpbFR4eXJWL0MxYlo5ekNmaHVhMUdKSUlmV3VwTTZIemEzUEdnZlFGMjlOVDBUSXlaYW15R3RXSDFGejRGZURQRno2WXJLbWxHdisvMkx5UjF4a1R0SjZNTkJHbXZGN2RTVDlGQlRzTE1JdC9QbTMweDFDSHlRbERKL2dMODZoKzNsRHlmTlR4bVk5by9ISVhWZDhYWVBZSE9NSFR2KzIwWDcvdld6SGV3cUU1ZXAva1o2RFlaVk9CVzZidEorODhTNDVOYytMRTVFZXk2MFBkUlovUGF6ZnVPQ2V5WXNoTURQZ0RoVUpZcW5EUVM3YjlYU0lxMEVoeGxuODJ0eDNFZjZ6Vjdmd0F3SEVXaXU1clJtL1RrNTU2VW1PS0F0a1VmR2dncTN2UmE0ckhXTkFjaG5ReW9DWWdvY3NoSk95dnRWQnRoS1JHMXp1SXo4UXU3SU12cThaYXRWUERNcG5IYTNTR2hPRk01M2loblE0QW5HUDBQRXRndjI5VXhRc2N5clAwSHJhbzNzNlhrb212RGErc25xOU5KNHByY2FrRW5DMnVmaXpsZTU3R2YxZ1htZkdHTGpjbjJJald3NXRSTnZQNnNQc3J2UC9ORFpDeldNQXdZTXZvbHhlclZPcldrYzR4ZEJBUkZmbFJjS1V5a2ZJQ3NBWG5FSnMwcE9xeWxFajNEeDJ2YVpHc25ZMDlrZlNLME9GeC80ajNpR1ZvTHJMWWxwNCtiSVNTQkIrWTFPVmJIMVhEYVdqNXZjblhnb09WQitPaU1VUzFYdGdkd0swMi9NVXBJakR2dWNmNHA3blNPZXJzVmliTENrb2JkQ1k3WW02TThhSW9nTlNoY0RTc2ZvY0pCV09PeGcvdmVwUGMvejVGUnVKSmxRMGlIT1VqaXNVaDQwTUJFMjdIVUNacitRWGlYNFlTRnE2SUtHTHpVdjNnSVZNNEZhUFNKUTZ2WWtyMldwTjdXZS9YY1ZPSU01MktwZzJvV09sbDhZQk5oUUVwY0FGQ1NYM2c0VzFVeCsrVHFLN1NJci9yRlpsNG13d2dKdFVpcFpSYVFPbWtISFhXTW04K2RoQm5kbU51amZXajhWelNsYzVrYlZWYktKNitKR3lLeFFkNkg1bkUrMWFBYUdrWW42cWs0a3JzUURQV29LVlZxcjVQc2dCcXZLanZOVjNNdytGL1ZFdHR2ejRaM2hOSjFDS3dxK293cEZLS3AvamZxcWlydHRKb0dqdTVsbmpObGY1bEgyVmxveVpQeUVwRkIwc0FJMHlWd0VNQ0QzZUxzVDYyMWYyeHFtWmdWeFdTbXhTaEV0UDJuLzVZS2Vuc0NpOG9FTjdqUnZsN3ArZ2VHemM1czBTakdyNDBhcDI4SUJjNE5vcGRNcDFlRGlmVlFqVXdaSkZoVUtJL0VXT3NxSlJSK01YTVNIL1ZHT29TS1U1eHE0aGwwekRKWjVRU1dTRU54TkNQTUR0ajJwR1Q0cHJvOWpSL2t6elRJcTJSd2J0amd4cXVEcWxEZllhYkp5NFRDVUdmTVUyak1TcFNVclJ3dXlmcVBlaXVuOXdpWVg0a0NlOXc2NkNVZVB1RFk4azFwazFDcnhvVENUL3hIcmcySkRiV0k3WVNPeHAzOEdZek1sWXg0YWRCRE9aU254VFlxRHB0TkJqSFNqYnN2eEdLVDJxaEtpaFdLZUVoWTBSMXNoaFhQWlA1WHUycjVOZmNhUFZiVCsxNXVGV1d6VnZZWFJweVJBdlNOQ0Q0RXg5blh6anVBOVlUcWxLMnNYd0lOL2tSY1hpU2tiOFJhaVVocWptcFZXeHJSSE5wekdvekxHZWtRVTZNVWVicVY3QzdqaE9HWVVOMUVUeXg0amZjZzhkNGc1cC92clpzd0xIbWFuSUN3ZnJKOU5nUlJIdDd0ZXp0UmNpemhhT0QxbHdHR2IxU2pnNU8ybG4wZWR5YUFPYytDaHlkTDRjMk55WkdMNkUvWmFyamd4TkFmODJOOCtBb25qU0M3aWRVYnB5amtidFdYM3p1b2JxQ0lJRE1GeFVkNUJ2TThac0NYVUljcHJKUGtQOS85N2JsSC8wb1dKemRDZnlQTlgvNVV0TTBwRDVGangzWW85T1ZNTERSSVY3ZHhJNzVUYW0wZVBYWXV4cTdWMmxMZXN6RVR1YUFnUXJ1VzFCQVJnK3p4SHB6eDFHdTNLRTZmbThSSndZWEdWTDZmSVRNbkNPR0hoWW5XN2Y3MXJRMDBGODJQeEhLWCtDdkxDWUYrdDF5R2NBZTVpWUYzcTlGWmU1WW1Ra3FVcGZMUFE3a29DbXo1TWpYa2RqVE9ZNG0zcHIyaEdhL3VueVQrNmo1cXEyM3MvTDNybGJIM2pYazJrdm5pWXZIYUNwQndqM1pLVDVqTW5ENnlBa3RDQlZ1cEpSZHRWVHFtZVZIS3NlM2krb3Byd1dIQTBiRm9pRDEwOUpka0trQURjY0NmdHB4OGxhZFhZSXAveldmMmdNTUwxK0hWMU1kaDdqZWlVMUVzZDdSWmFvKzRSaEpsOFBXRHMwZzV2b3RrZnhGeXQ3QTZ3R3poT2ZPMzQ4Q1djcWgvZXNXWjZCMTJidlU0eWY0c3dOL2RuYWVTVkFGTnRoY0NQaEpOSHFXRXpKU2xpRlNSTjBOQ0YwQU5VSjFheGhZNlhobjhsNjlVYWpscGdCUFN2YnFHWkUvQjl4K24rVThXSGNHRmJlZGpkK3lSazZEdmRLY29JZ1dtb0xCQ0hmeGxQTFlLSStPS01xaXo5Y0ZhZGs5L1h6aG9QUnF0RVJYdStDajJxclllTGt0V0gzWUw2QkRnZFdqUHMvZnFxNHNZSUxxSHNCVDNLa01EbTZmbmJ5K3FnT3ZiWXp5Y01VN0V1dS9VbjJ4bVhneVdaTVlYMitWN2pxL3h4TWNVQk1JbVd5WGdjb1JJLzY3cGVPSU5zekZPUVJJalVEdXNkQXJsdzNKNGJPRitpUGtRb0pVd3JpNjBJSEZ6UVJJVjBnQ21uUW9xM3NoWVZkUktidGZBMmZKYmJ2VzFtYk1hYXpKOGRsRE05aTRMTmJYN1RHNjZkcFFCMjA5aEk4ZkJMM2ZkanByMzBoVXIxalFZcDZJbzVwN3dza3cxMEl5SGExTHcwWWVGWWZ0QnJzWUlzY1dJUVJpUllHbFp4YlVaTmNucXk4cUZDdDN4VTU4RHZ5MTZCc3RaU3R0RUVOSDdDYktoQTd5ZldOS09LaDlYcmJJbDdObUl5WTFZaTRrMytXUGw0WFJDWnZGdHhmUUVaVnVGNUdlNGZQQUNHWGRHdFh5Y3ltRzRZdWZDOXdEQXpuN1BJQWRiUCsreDF6WXJxek5aRmdlNFVWY1lYMzFNY3ErWndTQjI0ei9XeGpuV3lLZDNVTW0xWGgxN3VLaVA4UXgzbEdXY3pxM1ZGdUJPdWl4aDVGbTczeGl1TzJJcW5EMTd0aC83SlorOXY4c29iWmVKSVR4RUVxd2FsSGMzZDZYbmhNajNMdzZuVTdoQUZHVUkxVTRiOUxWQ3cxV3drV2hqOER4WVBTZXdubTdQUlZXVmFoM2Y5M2tmZ2M0djdhUmNidTV0NTBHY3U2eFpDUjBJaG1VckhaOGJiK3lITE14eE1sSzAvNHRJTVRDUGlQLzJMMFRZOFpHR09sdWd2NzNZbVlXRnVURmZ1c1g0a1MvRWRhMEtiWHJMNXRKMjNkV0xMckMrWVhiWkpJLzVHU2dBdnVaWWc3L1VNZUk5VlAvS01FM0U0b0ZicmFzSFVxQWZUbzB0NW40bHhWMU1HNEN6N1BRMkUxZkVvcjYyek1yeXpoOWZQWmpoMXA3OThmbU9VcDlxYXhDdjFKYmRpSERRNXpCTExwMnY3Ynl3dUp2NmFoNEdIclNRK09LME1US2lFSXdLVER0bkxYMHNXU1Jka2JMTXdvbDlab1J3VkNUc0pSYkpnNmJCR0QxbTVqaTBDWTRtdXdna1h3RzRyd1R1RDBFNEJ1YmIvZVVkYnBDYVBSdHNBc1pWaHZRa0VnQ1pyWDhJSFJMUDhFU1l6Tk9rM0J3UzBERS9sRzBpZEl4ZEx4NEUvYjhjWmdXazdsQW51NHpoV0RzRmFQYVVDc3JKeU9wY0c5ZHFtT1dNZ0lCbFFjWW5BQXdJZzgzc0pvY2RlUmlybitrM1p1TlRYMlZSYXNwUmd1UjNabnIxR0RvaDh4dFZDbFcvU3E4UjFXUkpiNEFyTVlHRitIaGtWV1A2NElxTXRtekxzb08rWUlMbmJuM01NcTYyK3h4bkxXeUQzV0FzYWFZWlRqY01aQkt6eHlPMU9ZZ2xLTFhtclpoWStyRTVTNjZaSzZRL0VQSEpXRTVvWnZEV3FqaUtFQTNMS28wQ0s2MHkyeW1Hc2VaRDhmMm1ERlMyd0MyWHRPWFFicHhTaWl4cVBSMk5ZakVoRHN5ckRLdHg0RWpJUVZKejRsSk00NWx5QWVhQmxTcEhTZnNOM0ZrdllBeUdNeUVmSE5KRDBocEJKSzJXUkxXd0piZXFHcVNpVlNldHI5VXNRbmp3ZkNGYThJRWJPS1dMcVphZ21BN1UzemtBak5udnFmOUNJWCtNQ1Q3QnNYb2kwcEdNb0lDTjgvZngwVHJrSS9ONzNISWJveWJybmRZNC9oQnBXOXJiMC9vbm52aFJia2dGRmFhR3JmSUJ6ZllDYm1LVmxQV09hUEhFRjFtZXNLVzVRSEJjSnBhRWE4ZWY2MEpzK3UxMEZLM043S2lhWk85eFJCR0Y5V0RsMGhsaEpHakQ0YlExMG10QitEZmMvMitueGtJa1piWkkrUU9JVDVkRlJJWDlZQ2ljWmNZMFRlOUg2S1BGNjRjS1ZYZkFZWjczYlJrbmtPN0pTOGYyZkZXaHF1cStyTjNQNmNvcDF6LzZzTjgwYmhXWjN6R3J0NUZWK29yRi9lVlI=";
+
+// Derive key from password using PBKDF2
+async function deriveKey(password, salt) {
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey(
+    "raw", enc.encode(password), { name: "PBKDF2" }, false, ["deriveKey"]
+  );
+  return crypto.subtle.deriveKey(
+    {
+      name: "PBKDF2",
+      salt: salt,
+      iterations: 100000,
+      hash: "SHA-256"
+    },
+    keyMaterial,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["decrypt"]
+  );
+}
+
+async function unlock() {
+  const password = document.getElementById("password-input").value;
+  if (!password) return;
+
+  try {
+    // Decode the embedded data (base64 of: salt + iv + ciphertext)
+    const raw = Uint8Array.from(atob(ENCRYPTED_DATA), c => c.charCodeAt(0));
+    const salt = raw.slice(0, 16);
+    const iv = raw.slice(16, 32);
+    const ciphertext = raw.slice(32);
+
+    const key = await deriveKey(password, salt);
+    const decrypted = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv },
+      key,
+      ciphertext
+    );
+
+    const json = JSON.parse(new TextDecoder().decode(decrypted));
+    renderReport(json);
+    document.getElementById("lock-screen").style.display = "none";
+    document.getElementById("report").style.display = "block";
+  } catch (e) {
+    document.getElementById("error-msg").style.display = "block";
+  }
+}
+
+// Enter key support
+document.getElementById("password-input").addEventListener("keydown", e => {
+  if (e.key === "Enter") unlock();
+});
+
+function gradeClass(pct) {
+  if (pct >= 85) return "grade-a";
+  if (pct >= 70) return "grade-b";
+  return "grade-c";
+}
+
+function renderReport(data) {
+  const reports = data.reports || [];
+  const el = document.getElementById("report");
+
+  // Stats
+  const pcts = reports.map(r => r.percentage);
+  const avg = pcts.length ? (pcts.reduce((a, b) => a + b, 0) / pcts.length) : 0;
+  const max = pcts.length ? Math.max(...pcts) : 0;
+  const min = pcts.length ? Math.min(...pcts) : 0;
+  const disputes = reports.reduce((sum, r) =>
+    sum + (r.final_grades || []).filter(g => g.disagreement).length, 0
+  );
+
+  let html = `
+    <div class="header">
+      <h1>${data.assignment}</h1>
+      <div class="meta">Grading Report — ${reports.length} students assessed</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box"><div class="value">${avg.toFixed(1)}%</div><div class="label">Average</div></div>
+      <div class="stat-box"><div class="value">${max.toFixed(1)}%</div><div class="label">Highest</div></div>
+      <div class="stat-box"><div class="value">${min.toFixed(1)}%</div><div class="label">Lowest</div></div>
+      <div class="stat-box"><div class="value">${disputes}</div><div class="label">Disagreements</div></div>
+    </div>
+
+    <table class="score-table">
+      <thead><tr><th>Student</th><th>Score</th><th>Percentage</th></tr></thead>
+      <tbody>
+        ${reports
+          .sort((a, b) => b.percentage - a.percentage)
+          .map(r => `
+            <tr>
+              <td><strong>${r.student_name || r.student_id}</strong></td>
+              <td><span class="grade-badge ${gradeClass(r.percentage)}">${r.total_score.toFixed(1)} / ${r.total_max}</span></td>
+              <td>${r.percentage.toFixed(1)}%</td>
+            </tr>
+          `).join("")}
+      </tbody>
+    </table>
+
+    <button class="toggle-btn" onclick="this.nextElementSibling.classList.toggle('open')">
+      ▸ Show detailed assessments
+    </button>
+    <div class="details">
+      ${reports.map(r => renderStudent(r)).join("")}
+    </div>
+  `;
+
+  el.innerHTML = html;
+}
+
+function renderStudent(r) {
+  const questions = (r.final_grades || []).map(g => {
+    const disagreeTag = g.disagreement
+      ? `<span class="disagree-tag">Disagreement</span>`
+      : "";
+    const modNote = g.moderator_notes
+      ? `<div class="moderator-note">⚖️ ${g.moderator_notes}</div>`
+      : "";
+
+    const criteriaHtml = (g.criteria_met || []).length + (g.criteria_missed || []).length > 0
+      ? `<div class="criteria">
+          ${(g.criteria_met || []).map(c => `<span class="met">✓ ${c}</span>`).join("")}
+          ${(g.criteria_missed || []).map(c => `<span class="missed">✗ ${c}</span>`).join("")}
+        </div>`
+      : "";
+
+    return `
+      <div class="question-row">
+        <div class="question-header">
+          <span class="q-id">${g.question_id}</span>
+          <span>
+            <span class="q-score">${g.score} / ${g.max_points}</span>
+            ${disagreeTag}
+          </span>
+        </div>
+        <div class="justification">${g.justification}</div>
+        ${criteriaHtml}
+        ${modNote}
+      </div>
+    `;
+  }).join("");
+
+  return `
+    <div class="student-card">
+      <h2>${r.student_name || r.student_id}</h2>
+      <div class="total" style="color: var(--accent)">${r.percentage.toFixed(1)}%</div>
+      ${questions}
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
